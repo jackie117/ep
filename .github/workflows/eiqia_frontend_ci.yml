@@ -279,7 +279,12 @@ jobs:
 
             - name: run_main_site_frontend_build_e2e_gate
               working-directory: eiqia/frontend/my-workspace
-              timeout-minutes: 30
+              # 这一步包含三段构建、静态产物 smoke 与主站端到端（约 380 条）。端到端在 GitHub-hosted runner 上
+              # 单轮 26–28 分钟以上（#847 两轮 26.6 / 27.9 分钟；PR #853 第一次尝试 28.3 分钟，第二次被中止时还没跑完），
+              # 加上构建与 smoke 约 2 分钟。上限是 30 时只剩一两分钟余量：#847 第二轮这一步用掉 29.9 分钟，
+              # PR #853 的两次尝试（2026-12-22）都在 30 分钟处被中止，第一次的门禁脚本已经输出了通过。
+              # 调到 45 分钟，留出大约一半的余量。
+              timeout-minutes: 45
               env:
                   E2E_SKIP_PLAYWRIGHT_INSTALL: "1"
                   E2E_USE_SYSTEM_CHROME: "1"
